@@ -5,7 +5,7 @@ On-demand tool: given a single mission_id, explains why it got the
 if_label / error_label / final_label it did in anomaly_scores_294.csv.
 
 For the IF component, ranks the 7 Isolation Forest features by deviation
-from the baseline population (the same 292 valid-telemetry missions the
+from the reference set (the same 292 valid-telemetry missions the
 scaler was fit on). Six features use the scaler's own mean/std, since
 that's literally what scaler.transform() used to produce this mission's
 if_score. duration_efficiency uses a robust median/MAD ("modified")
@@ -77,7 +77,7 @@ def explain(mission_id):
     print("-" * 70)
     if pd.isna(row["if_score"]):
         reason = "not a Mar5-pattern mission" if row["notes"] == "not_mar5_pattern" else "missing telemetry"
-        print(f"  Not scored — {reason}. No IF-based explanation available.")
+        print(f"  Not scored - {reason}. No IF-based explanation available.")
     else:
         # The same 292-row population the scaler was fit on, reconstructed
         # here (not re-fit) so the "typical" values below are read out of
@@ -88,7 +88,7 @@ def explain(mission_id):
 
         target = population[population["mission_id"] == mission_id]
         if target.empty:
-            print(f"  WARNING — mission has an if_score in {SCORES_FILE} but wasn't found in "
+            print(f"  WARNING - mission has an if_score in {SCORES_FILE} but wasn't found in "
                   "the reconstructed scaler population. Can't compute a feature breakdown.")
         else:
             mf = target.iloc[0]
@@ -116,14 +116,14 @@ def explain(mission_id):
             print(f"  if_score={row['if_score']:.4f}  "
                   f"(Normal < {th['normal_max']}, Warning < {th['warning_max']}, else Critical)")
             print()
-            print("  Features ranked by deviation from the baseline (the 292 valid-telemetry")
+            print("  Features ranked by deviation from the reference set (the 292 valid-telemetry")
             print("  missions the scaler was fit on):")
             print(f"  {'feature':<22}{'this mission':>14}{'typical':>12}{'std devs off':>14}")
             for feat, value, typical, z, robust in deviations:
                 marker = "*" if robust else " "
                 print(f"  {feat:<22}{value:>14.4f}{typical:>12.4f}{z:>+13.2f}{marker}")
             if any(d[4] for d in deviations):
-                print("  * median/MAD-based (robust), not mean/std — see module docstring")
+                print("  * median/MAD-based (robust), not mean/std - see module docstring")
 
     # ---- Error component: which specific thresholds were crossed ----
     print()
@@ -149,5 +149,5 @@ if __name__ == "__main__":
     try:
         explain(sys.argv[1])
     except Exception as exc:
-        print(f"\nSTOPPED — {exc}")
+        print(f"\nSTOPPED - {exc}")
         sys.exit(1)
